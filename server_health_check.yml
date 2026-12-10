@@ -1,0 +1,51 @@
+---
+- name: Server Health Check
+  hosts: all
+  become: true
+  
+  tasks:
+    - name: Display server hostname
+      ansible.builtin.command: hostname
+      register: result_hostname
+      changed_when: false
+    
+    - name: Display Current Data and Time
+      ansible.builtin.command: date
+      register: result_date
+      changed_when: false
+      
+    - name: Check System uptime
+      ansible.builtin.command: uptime
+      register: result_uptime
+      changed_when: false
+      
+    - name: Check Memory Utilization
+      ansible.builtin.shell: free -h | grep Mem
+      register: result_memory
+      changed_when: false
+      
+    - name: Check Disk Utilization
+      ansible.builtin.command: df -hT
+      register: disk_result
+      changed_when: false
+    
+    - name: Check Current User
+      ansible.builtin.command: who
+      register: user_result
+      changed_when: false
+    
+    - name: Check for CPU utilization
+      ansible.builtin.command: lscpu
+      register: cpu_result
+      changed_when: false
+      
+    - name: Disply health check result
+      ansible.builtin.debug:
+        msg: 
+          - "Server Name: {{result_hostname.stdout}}"
+          - "Date & Time: {{result_date.stdout}}"
+          - "Uptime: {{result_uptime.stdout}}"
+          - "Memory: {{result_memory.stdout}}"
+          - "Disk: {{disk_result.stdout}}"
+          - "User: {{user_result.stdout}}"
+          - "CPU utilization: {{cpu_result.stdout}}"
