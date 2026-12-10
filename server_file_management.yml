@@ -1,0 +1,50 @@
+---
+- name: Server File Management
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+
+    - name: Create server logs directory
+      ansible.builtin.file:
+        path: /opt/server_logs
+        state: directory
+        mode: '0755'
+
+    - name: Create server information file
+      ansible.builtin.file:
+        path: /opt/server_logs/server_info.txt
+        state: touch
+        mode: '0644'
+
+    - name: Collect server information
+      ansible.builtin.command: "{{ item.command }}"
+      loop:
+        - command: hostname
+          description: Server Hostname
+        - command: date
+          description: Date and Time
+        - command: uname -r
+          description: Kernel Information
+      register: system_info
+      changed_when: false
+
+    - name: Write information into the file
+      ansible.builtin.copy:
+        content: |
+          {% for result in system_info.results %}
+          {{ result.item.description }}: {{ result.stdout }}
+          {% endfor %}
+        dest: /opt/server_logs/server_info.txt
+        mode: '0644'
+
+    - name: Read the log file
+      ansible.builtin.command:
+        cmd: cat /opt/server_logs/server_info.txt
+      register: file_content
+      changed_when: false
+
+    - name: Display the file content
+      ansible.builtin.debug:
+        msg: "{{ file_content.stdout }}"
