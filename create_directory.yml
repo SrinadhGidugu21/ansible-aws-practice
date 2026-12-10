@@ -1,0 +1,11 @@
+---
+- name: Create Directory on Linux Server
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Create a directory
+      ansible.builtin.file:
+        path: /srinadh
+        state: directory
+        mode: '0777'
