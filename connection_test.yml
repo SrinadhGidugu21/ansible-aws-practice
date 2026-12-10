@@ -1,0 +1,8 @@
+---
+- name: Test AWS Ubuntu Connection
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Check Ansible connectivity
+      ansible.builtin.ping:
