@@ -1,0 +1,22 @@
+---
+- name: Check Linux Service Status
+  hosts: all
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check SSH and Cron services
+      ansible.builtin.command: "systemctl is-active {{ item.service }}"
+      loop:
+        - service: ssh
+          description: SSH service
+        - service: cron
+          description: CRON service
+      register: service_status
+      changed_when: false
+      failed_when: false
+
+    - name: Display service status
+      ansible.builtin.debug:
+        msg: "{{ item.item.description }} - {{ item.stdout }}"
+      loop: "{{ service_status.results }}"
