@@ -6,6 +6,6 @@
   tasks:
     - name: Create a directory
       ansible.builtin.file:
-        path: /srinadh
+        path: /satya
         state: directory
         mode: '0777'
